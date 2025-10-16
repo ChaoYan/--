@@ -1,0 +1,24 @@
+layer,type,output_shape,params
+features.0,Conv2d,"[1, 32, 28, 28]",320
+features.1,BatchNorm2d,"[1, 32, 28, 28]",64
+features.2,ReLU,"[1, 32, 28, 28]",0
+features.3,Conv2d,"[1, 32, 28, 28]",9248
+features.4,BatchNorm2d,"[1, 32, 28, 28]",64
+features.5,ReLU,"[1, 32, 28, 28]",0
+features.6,MaxPool2d,"[1, 32, 14, 14]",0
+features.7,Dropout,"[1, 32, 14, 14]",0
+features.8,Conv2d,"[1, 64, 14, 14]",18496
+features.9,BatchNorm2d,"[1, 64, 14, 14]",128
+features.10,ReLU,"[1, 64, 14, 14]",0
+features.11,Conv2d,"[1, 64, 14, 14]",36928
+features.12,BatchNorm2d,"[1, 64, 14, 14]",128
+features.13,ReLU,"[1, 64, 14, 14]",0
+features.14,MaxPool2d,"[1, 64, 7, 7]",0
+features.15,Dropout,"[1, 64, 7, 7]",0
+classifier.0,Flatten,"[1, 3136]",0
+classifier.1,Linear,"[1, 256]",803072
+classifier.2,BatchNorm1d,"[1, 256]",512
+classifier.3,ReLU,"[1, 256]",0
+classifier.4,Dropout,"[1, 256]",0
+classifier.5,Linear,"[1, 10]",2570
+total,Total,-,871530
