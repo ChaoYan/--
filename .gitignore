@@ -26,3 +26,5 @@ mpl_cache/
 mpl_tmp/
 
 *.zip
+
+*.pyc
