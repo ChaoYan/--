@@ -24,3 +24,5 @@ A卷/
 # Fonts/cache and misc binaries
 mpl_cache/
 mpl_tmp/
+
+*.zip
