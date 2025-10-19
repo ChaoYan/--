@@ -1,2 +1,26 @@
-/.idea
-/A卷
+# IDE and OS junk
+.idea/
+.DS_Store
+
+# Exam bundles
+A卷/
+
+# Model artifacts and binary assets
+*.h5
+*.pth
+*.pkl
+*.npz
+*.npy
+*.pt
+*.onnx
+
+# Plots and rendered images
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+
+# Fonts/cache and misc binaries
+mpl_cache/
+mpl_tmp/
