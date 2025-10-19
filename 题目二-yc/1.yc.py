@@ -13,12 +13,12 @@ X = X.reshape(-1, 1, 28, 28)
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from myconv import MyConv2d
+from myconv import MyConv2d, MyMaxPool2d
 
 model = nn.Sequential(
     MyConv2d(1, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1)),
     nn.ReLU(),
-    nn.MaxPool2d(kernel_size=(4, 4), stride=(4, 4)),
+    MyMaxPool2d(kernel_size=(4, 4), stride=(4, 4), padding=(0, 0)),
     nn.Flatten(),
     nn.Linear(7 * 7 * 32, 10),
 )
