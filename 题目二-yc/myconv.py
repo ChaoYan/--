@@ -23,11 +23,11 @@ class MyMaxPool2d(nn.Module):
         ow = (w - kw) // sw + 1
 
         # 构造滑动窗口索引
-        i = torch.arange(0, oh * sh, sh)[:, None] + torch.arange(kh)[None, :]
-        j = torch.arange(0, ow * sw, sw)[:, None] + torch.arange(kw)[None, :]
+        i = torch.arange(0, oh * sh, sh)[:, None] + torch.arange(kh)
+        j = torch.arange(0, ow * sw, sw)[:, None] + torch.arange(kw)
 
         # 提取所有窗口 (b, c, oh, kh, ow, kw)
-        y = x[:, :, i[:, :, None, None], j[None, None, :, :]]
+        y = x[:, :, i[:, :, None, None], j]
 
         # 取每个窗口的最大值
         y = y.amax(dim=(-1, -3))  # 在 kh、kw 维度上取最大值
