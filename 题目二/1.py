@@ -147,7 +147,7 @@ def build_transforms():
     return augmentation
 
 
-def train_model(model: nn.Module, train_loader: DataLoader, val_loader: DataLoader, device: torch.device, epochs: int = 15):
+def train_model(model: nn.Module, train_loader: DataLoader, val_loader: DataLoader, device: torch.device, epochs: int = 3):
     criterion = nn.CrossEntropyLoss()
     optimizer = RMSprop(model.parameters(), lr=1e-3, alpha=0.9, weight_decay=1e-4)
     scheduler = StepLR(optimizer, step_size=5, gamma=0.5)
@@ -304,7 +304,7 @@ def main():
     print(f"Total trainable parameters: {total_params}")
 
     # 1.4 模型训练与性能评估
-    history, best_val_acc = train_model(model, train_loader, val_loader, device, epochs=15)
+    history, best_val_acc = train_model(model, train_loader, val_loader, device, epochs=3)
     print(f"Best validation accuracy: {best_val_acc:.4f}")
     plot_training_curves(history, DATA_DIR / "1.4_training_curves.png")
 

@@ -3,4 +3,3 @@ train_full,42000,28,28,1
 train_split,37800,28,28,1
 val_split,4200,28,28,1
 test,28000,28,28,1
-train_one_hot,42000,1,10,1

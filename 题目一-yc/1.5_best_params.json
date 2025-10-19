@@ -1,0 +1,11 @@
+{
+  "hidden_size": 64.0,
+  "batch_size": 32.0,
+  "learning_rate": 0.001,
+  "dropout": 0.2,
+  "num_layers": 2.0,
+  "epochs": 25.0,
+  "val_loss": 0.008365448564291,
+  "test_mse_scaled": 0.011819180101156235,
+  "best_epoch": 22.0
+}

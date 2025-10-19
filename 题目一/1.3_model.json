@@ -1,23 +1,14 @@
 {
   "framework": "PyTorch",
   "sequence_length": 30,
-  "feature_names": [
+  "features": [
     "Open",
     "High",
     "Low",
     "Close",
-    "Volume",
-    "MA5",
-    "MA20",
-    "RSI14",
-    "BB_mid",
-    "BB_upper",
-    "BB_lower",
-    "Daily_Return"
+    "Volume"
   ],
   "hidden_size": 64,
-  "num_layers": 2,
-  "dropout": 0.2,
   "learning_rate": 0.001,
   "batch_size": 32,
   "epochs": 40
