@@ -70,17 +70,19 @@ feature_cols = [
     "Low",
     "Close",
     "Volume",
-    # "MA5",
-    # "MA20",
-    # "RSI14",
-    # "BB_upper",
-    # "BB_lower",
-    # "BB_width",
-    # "Daily_Return",
+    "MA5",
+    "MA20",
+    "RSI14",
+    "BB_upper",
+    "BB_lower",
+    "BB_width",
+    "Daily_Return",
 ]
 print(df.shape)
-# df = df.dropna(subset=feature_cols).reset_index(drop=True)
-# print(df.shape)
+print(np.where(df.isna().any(axis=1))[0])
+
+df = df.dropna(subset=feature_cols).reset_index(drop=True)
+print(df.shape)
 feature_scaler = StandardScaler()
 scaled_features = feature_scaler.fit_transform(df[feature_cols])
 scaled_cols = [f"{c}_scaled" for c in feature_cols]
@@ -108,19 +110,13 @@ target_scaled = df["Close_target_scaled"].values.astype(np.float32)
 target_actual = df["Close"].values.astype(np.float32)
 dates = df["Date"].values
 
-X = []
-y_scaled = []
-y_actual = []
-y_dates = []
-for i in range(len(df) - LOOKBACK):
-    X.append(feature_array[i : i + LOOKBACK])
-    y_scaled.append(target_scaled[i + LOOKBACK])
-    y_actual.append(target_actual[i + LOOKBACK])
-    y_dates.append(dates[i + LOOKBACK])
-X = np.array(X)
-y_scaled = np.array(y_scaled)
-y_actual = np.array(y_actual)
-y_dates = np.array(y_dates)
+idx_range = np.arange(LOOKBACK)
+start_idx = np.arange(len(df) - LOOKBACK)[:, None]
+window_idx = start_idx + idx_range
+X = feature_array[window_idx]
+y_scaled = target_scaled[LOOKBACK:]
+y_actual = target_actual[LOOKBACK:]
+y_dates = dates[LOOKBACK:]
 
 n_total = len(X)
 train_end = int(n_total * 0.7)
@@ -203,28 +199,41 @@ def train_lstm(params, need_history=False):
 
     for epoch in range(1, params["epochs"] + 1):
         row = {"epoch": epoch}
-        for phase in ["train", "val"]:
-            model.train() if phase == "train" else model.eval()
-            preds_all = []
-            targets_all = []
-            for xb, yb in loaders[phase]:
-                with torch.set_grad_enabled(phase == "train"):
-                    preds = model(xb)
-                    loss = criterion(preds, yb)
-                    if phase == "train":
-                        optimizer.zero_grad()
-                        loss.backward()
-                        optimizer.step()
-                preds_all.append(preds.detach())
-                targets_all.append(yb.detach())
-            preds_np = torch.cat(preds_all).cpu().numpy().flatten()
-            targets_np = torch.cat(targets_all).cpu().numpy().flatten()
-            mse = mean_squared_error(targets_np, preds_np)
-            mae = mean_absolute_error(targets_np, preds_np)
-            row[f"{phase}_loss"] = mse
-            row[f"{phase}_mae"] = mae
-            if phase == "val" and mse < best_val:
-                best_val = mse
+        # train phase
+        model.train()
+        train_preds = []
+        train_targets = []
+        for xb, yb in loaders["train"]:
+            preds = model(xb)
+            loss = criterion(preds, yb)
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+            train_preds.append(preds.detach())
+            train_targets.append(yb.detach())
+        train_preds_np = torch.cat(train_preds).cpu().numpy().flatten()
+        train_targets_np = torch.cat(train_targets).cpu().numpy().flatten()
+        row["train_loss"] = mean_squared_error(train_targets_np, train_preds_np)
+        row["train_mae"] = mean_absolute_error(train_targets_np, train_preds_np)
+
+        # validation phase
+        model.eval()
+        val_preds = []
+        val_targets = []
+        with torch.no_grad():
+            for xb, yb in loaders["val"]:
+                preds = model(xb)
+                val_preds.append(preds)
+                val_targets.append(yb)
+        if val_preds:
+            val_preds_np = torch.cat(val_preds).cpu().numpy().flatten()
+            val_targets_np = torch.cat(val_targets).cpu().numpy().flatten()
+            val_mse = mean_squared_error(val_targets_np, val_preds_np)
+            val_mae = mean_absolute_error(val_targets_np, val_preds_np)
+            row["val_loss"] = val_mse
+            row["val_mae"] = val_mae
+            if val_mse < best_val:
+                best_val = val_mse
                 best_epoch = epoch
                 best_state = {k: v.clone() for k, v in model.state_dict().items()}
         if need_history:
@@ -324,4 +333,3 @@ results_df.to_csv(OUTPUT_DIR / "1.5_optimization_results.csv", index=False)
 best_params = results_df.iloc[0].to_dict()
 with open(OUTPUT_DIR / "1.5_best_params.json", "w", encoding="utf-8") as f:
     json.dump(best_params, f, ensure_ascii=False, indent=2)
-
